@@ -1,0 +1,113 @@
+/* TDHQTSX — v1.1.0-test.13 (30/12/2026) — css/ban10.css, nạp cuối cùng.
+   Nút bơm, van ở MANUAL; icon loa; bảng cảnh báo; trang 3 khi nối ESP32. */
+
+.btn[hidden], .cb-bang[hidden] { display: none !important; }
+
+/* ---------------- MANUAL: mỗi thiết bị một nút ---------------- */
+.layout-page-1 .nut-tay { padding: 0 11px; gap: 6px; transition: none; white-space: nowrap; }
+body.src-device #chip-ya { display: none; }  /* Đã có icon loa trên sơ đồ */
+@media (min-width: 1001px) and (max-width: 1600px) {
+  body.src-device .toolbar-center .toolbar-divider, body.src-device .toolbar-center .btn-hero svg, .nut-tay .nt-den { display: none; }
+  body.src-device .layout-page-1 .mode-switch-btn { min-width: 64px; padding: 0 8px; }
+  body.src-device .layout-page-1 .btn-hero { padding: 0 11px; }
+  body.src-device .layout-page-1 .toolbar-center { gap: 6px; flex-wrap: nowrap; }
+}
+.nut-tay .nt-den { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border-strong); }
+.nut-tay b { font-weight: 800; min-width: 2.9em; text-align: left; color: var(--text-secondary); }
+.nut-tay.bat, .nut-tay.bat:hover:not(:disabled) { background: var(--btn-ok-bg); border-color: var(--btn-ok-bg); color: var(--btn-ok-fg); }
+.nut-tay.bat b { color: inherit; }
+.nut-tay.bat .nt-den { background: #fff; border-color: #fff; }
+.nut-tay.khoa { opacity: .5; }
+
+/* ---------------- Icon loa ---------------- */
+.nut-loa { cursor: pointer; outline: none; }
+.nut-loa rect { fill: var(--svg-node-bg); stroke: var(--svg-node-stroke); stroke-width: 2; }
+.nut-loa:hover rect, .nut-loa:focus-visible rect { stroke: var(--accent); stroke-width: 3; }
+.nut-loa .loa-than { fill: var(--svg-ink); }
+.nut-loa .loa-song, .nut-loa .loa-gach { fill: none; stroke: var(--svg-ink); stroke-width: 2.4; stroke-linecap: round; }
+.nut-loa .loa-song { display: none; }
+.nut-loa.keu .loa-song { display: inline; }
+.nut-loa.keu .loa-gach { display: none; }
+.nut-loa .loa-chu { font-size: 11px; font-weight: 800; fill: var(--svg-ink); }
+.nut-loa.keu .loa-chu { fill: var(--status-danger); }
+.nut-loa.keu rect { fill: var(--svg-node-alarm-bg); stroke: var(--status-danger); }
+.nut-loa.khoa { opacity: .4; pointer-events: none; }
+
+/* ---------------- Bảng cảnh báo ---------------- */
+.p1-alarms { cursor: pointer; }
+.p1-alarms:hover .pa-title { color: var(--accent); }
+.p1-alarms .pa-title { background: none; border: 0; padding: 4px 0; font-family: inherit; color: var(--text-primary); cursor: pointer; }
+.pa-mui { font-style: normal; width: 1em; }
+.svg-stage.co-cb { padding-left: 332px !important; }
+.co-cb .stage-legend { display: none; }
+.cb-bang { position: absolute; left: 0; top: 0; bottom: 0; width: 320px; display: flex; flex-direction: column; background: var(--bg-surface); border-right: 1.5px solid var(--border-default); z-index: 5; color: var(--text-primary); font-size: 14px; }
+.cb-bang header { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); font-size: 15px; }
+.cb-ds { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.cb-o { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 8px 10px; border: 1px solid var(--border-default); border-left: 4px solid var(--status-warn); border-radius: 6px; }
+.cb-o.bad { border-left-color: var(--status-danger); }
+.cb-o b { font-weight: 800; }
+.cb-o i { font-style: normal; font-size: 12.5px; font-weight: 800; color: var(--status-warn); align-self: center; }
+.cb-o.bad i { color: var(--status-danger); }
+.cb-o span { grid-column: 1 / -1; font-weight: 600; line-height: 1.35; }
+.cb-ds h4 { margin: 6px 0 0; font-size: 13px; font-weight: 800; color: var(--text-secondary); }
+.cb-nk { display: flex; gap: 8px; font-size: 13px; font-weight: 600; }
+.cb-nk time { font-weight: 800; font-variant-numeric: tabular-nums; }
+.cb-trong { margin: 0; font-weight: 700; }
+.cb-trong.ok { color: var(--status-ok); }
+.cb-bang footer { padding: 6px 12px; border-top: 1px solid var(--border-subtle); }
+.cb-bang .btn { align-self: flex-start; min-height: 34px; }
+
+/* ---------------- Trang 3 khi nối ESP32 ---------------- */
+.t3-card, .t3-bar { display: none !important; }
+body.src-device #page-3 .p7-bar, body.src-device .p6-grid > .p6-ruler, body.src-device .p6-grid > .p6-time,
+body.src-device .p6-grid > .p6-cal, body.src-device .p6-grid > .p6-adv { display: none; }
+body.src-device .t3-card { display: flex !important; }
+body.src-device .t3-bar { display: flex !important; flex-direction: row; align-items: center; gap: 8px; padding: 6px 14px; min-height: 50px; flex: 0 0 auto; }
+.t3-loi { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 800; }
+.t3-loi.bad { color: var(--status-danger); } .t3-loi.warn { color: var(--status-warn); } .t3-loi.ok { color: var(--status-ok); }
+body.src-device .p6-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(auto, 1fr); overflow-y: auto; }
+body.src-device .p6-grid > .card { min-height: auto; }
+body.src-device .t3-muc { grid-column: 1; grid-row: 1 / span 2; }
+body.src-device .t3-auto { grid-column: 2; grid-row: 1 / span 2; }
+body.src-device .t3-bv { grid-column: 3; grid-row: 1; }
+body.src-device .p6-conn { grid-column: 3; grid-row: 2; }
+body.src-device .cn-hang-nguon, body.src-device.tu-bo .cn-hang-ip { display: none; }
+.t3-than { flex: 1 1 auto; display: flex; flex-direction: column; padding: 4px 14px 8px; }
+.t3-hang { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) 76px 36px; gap: 8px; align-items: center; min-height: 37px; border-bottom: 1px solid var(--border-subtle); font-size: 15px; font-weight: 700; }
+.t3-than > .t3-hang:last-child { border-bottom: 0; }
+.t3-hang em { font-style: normal; font-size: 14px; }
+.t3-hang .cd-in { text-align: right; }
+#page-3 .t3-hang .cd-in.doi { border-color: var(--status-warn); background: var(--warn-soft); }
+#page-3 .t3-hang .cd-in.is-bad { border-color: var(--status-danger); color: var(--status-danger); }
+.t3-do { text-align: right; padding-right: 9px; font-size: 16px; }
+.t3-phao { grid-template-columns: minmax(0, 1fr) auto 64px; }
+.t3-phao b { font-size: 14px; }
+.t3-phao b.bao { color: var(--status-danger); }
+.t3-ghi { margin: 5px 0; font-size: 13px; font-weight: 600; line-height: 1.35; }
+.t3-be { flex: 1 1 0; display: flex; flex-direction: column; padding: 4px 0; }
+.t3-be + .t3-be { border-top: 2px solid var(--border-default); }
+.t3-be .t3-hang { flex: 0 0 auto; }
+.t3-dau { display: flex; align-items: baseline; justify-content: space-between; font-size: 16px; }
+.t3-dau strong { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.t3-can { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; min-height: 44px; font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+.t3-can span.warn { color: var(--status-warn); }
+.t3-can [data-t3-can], .t3-can [data-t3-thoi] { display: none; }
+.t3-can.hoi [data-t3-hoi] { display: none; }
+.t3-can.hoi [data-t3-can], .t3-can.hoi [data-t3-thoi] { display: inline-flex; }
+
+@media (max-width: 1000px) {
+  .layout-page-1 .toolbar-center { grid-template-columns: repeat(6, 1fr); }
+  .toolbar-center > .btn-hero { grid-column: span 3; }
+  .toolbar-center > .nut-tay { grid-column: span 2; padding: 0 4px; font-size: 14px !important; flex-wrap: wrap; row-gap: 0; height: 52px !important; }
+  .nut-tay b { min-width: 0; }
+  body.src-device #chip-ya { display: inline-flex; flex-basis: 100%; height: 44px; cursor: pointer; }
+  #chip-ya .io-name { display: inline; }
+  .p1-main { position: relative; }
+  .svg-stage.co-cb { padding-left: 4px !important; height: auto !important; flex-direction: column; }
+  .co-cb .pid-svg { height: 52vw !important; flex: none; }
+  .cb-bang { position: static; width: 100%; max-height: 60vh; order: 2; border-right: 0; border-top: 1.5px solid var(--border-default); }
+  body.src-device .p6-grid { display: flex; }
+  body.src-device .p6-conn { order: 3; }
+  .t3-bar { position: sticky; top: 0; z-index: 4; flex-wrap: wrap; }
+  .t3-loi { flex-basis: 100%; }
+}

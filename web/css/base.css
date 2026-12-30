@@ -1,0 +1,309 @@
+/* ==========================================================================
+   TDHQTSX — Giao diện Điều khiển Trạm bơm ESP32 (v3)
+   File: css/base.css
+   Purpose: Token màu/chữ/khoảng cách cho 2 giao diện (Sáng "giấy kỹ thuật" &
+            Tối "phòng điều khiển"), thang cỡ chữ duy nhất, badge, focus, scrollbar.
+   Font: chỉ dùng font hệ thống (offline) — không nhúng font ngoài.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Chữ: một họ sans + một họ mono, thang cỡ chữ duy nhất ---- */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", ui-monospace, "SF Mono", Menlo, monospace;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 28px;
+
+  /* ---- Giao diện SÁNG: giấy kỹ thuật + mực xanh ---- */
+  --bg-app: #e8eef7;
+  --bg-app-2: #d3e1f3;
+  --bg-surface: #ffffff;
+  --bg-panel: #f3f7fc;
+  --bg-elevated: #e4ecf6;
+  --bg-hover: #d6e2f1;
+  --bg-canvas: #f6f9fd;
+
+  --border-subtle: #d5e0ee;
+  --border-default: #b6c5da;
+  --border-strong: #6b809f;
+  --border-focus: #0369a1;
+
+  --text-primary: #0a1730;
+  --text-secondary: #2b3f5f;
+  --text-muted: #51647f;
+
+  --accent: #0369a1;
+  --accent-2: #0e7490;
+  --accent-soft: rgba(3, 105, 161, 0.12);
+  --on-accent: #ffffff;
+
+  --status-ok: #047857;
+  --status-warn: #b45309;
+  --status-danger: #b91c1c;
+  --ok-soft: rgba(4, 120, 87, 0.12);
+  --warn-soft: rgba(180, 83, 9, 0.13);
+  --danger-soft: rgba(185, 28, 28, 0.12);
+
+  /* Nút trạng thái (chữ/nền đạt tương phản ≥ 4.5:1) */
+  --btn-ok-bg: #047857;
+  --btn-ok-fg: #ffffff;
+  --btn-warn-bg: #b45309;
+  --btn-warn-fg: #ffffff;
+  --btn-danger-bg: #b91c1c;
+  --btn-danger-fg: #ffffff;
+
+  /* ---- Sơ đồ SVG ---- */
+  --water-top: #38bdf8;
+  --water-bot: #0284c7;
+  --water-wave-1: rgba(14, 165, 233, 0.60);
+  --water-wave-2: rgba(2, 132, 199, 0.45);
+  --flow: #0284c7;
+  --flow-glow: rgba(2, 132, 199, 0.35);
+  --svg-grid-line: rgba(3, 105, 161, 0.08);
+  --svg-grid-major: rgba(3, 105, 161, 0.15);
+  --svg-pipe-outer: #5d7392;
+  --svg-pipe-inner: #dbe6f3;
+  --svg-node-bg: #ffffff;
+  --svg-node-stroke: #41567a;
+  --svg-node-on-bg: #d1fae5;
+  --svg-node-alarm-bg: #fee2e2;
+  --svg-tank-glass: rgba(255, 255, 255, 0.55);
+  --svg-badge-bg: #ffffff;
+  --svg-ink: #0a1730;
+
+  /* ---- Biểu đồ (Canvas) ---- */
+  --chart-a: #0369a1;
+  --chart-b: #047857;
+  --chart-c: #b45309;
+  --chart-d: #6d28d9;
+  --chart-grid: rgba(80, 100, 130, 0.22);
+  --chart-frame: rgba(60, 80, 110, 0.55);
+  --chart-text: #2b3f5f;
+
+  --shadow-sm: 0 1px 2px rgba(10, 23, 48, 0.08), 0 1px 3px rgba(10, 23, 48, 0.06);
+  --shadow-md: 0 6px 16px rgba(10, 23, 48, 0.12);
+  --shadow-pop: 0 18px 40px rgba(10, 23, 48, 0.24);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+/* ---- Giao diện TỐI: phòng điều khiển, nước phát sáng ---- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-app: #050a14;
+  --bg-app-2: #0c1a33;
+  --bg-surface: #101c33;
+  --bg-panel: #0b1527;
+  --bg-elevated: #182a4a;
+  --bg-hover: #223a63;
+  --bg-canvas: #070f1e;
+
+  --border-subtle: #1d2f4f;
+  --border-default: #314a75;
+  --border-strong: #6b86b3;
+  --border-focus: #38bdf8;
+
+  --text-primary: #edf4ff;
+  --text-secondary: #c9d7ee;
+  --text-muted: #94a9c9;
+
+  --accent: #38bdf8;
+  --accent-2: #22d3ee;
+  --accent-soft: rgba(56, 189, 248, 0.16);
+  --on-accent: #04121f;
+
+  --status-ok: #34d399;
+  --status-warn: #fbbf24;
+  --status-danger: #f87171;
+  --ok-soft: rgba(52, 211, 153, 0.15);
+  --warn-soft: rgba(251, 191, 36, 0.15);
+  --danger-soft: rgba(248, 113, 113, 0.16);
+
+  --btn-ok-bg: #34d399;
+  --btn-ok-fg: #03150f;
+  --btn-warn-bg: #fbbf24;
+  --btn-warn-fg: #1a1100;
+  --btn-danger-bg: #f87171;
+  --btn-danger-fg: #1a0505;
+
+  --water-top: #22d3ee;
+  --water-bot: #0369a1;
+  --water-wave-1: rgba(34, 211, 238, 0.55);
+  --water-wave-2: rgba(56, 189, 248, 0.40);
+  --flow: #38bdf8;
+  --flow-glow: rgba(56, 189, 248, 0.95);
+  --svg-grid-line: rgba(56, 189, 248, 0.07);
+  --svg-grid-major: rgba(56, 189, 248, 0.14);
+  --svg-pipe-outer: #4a6490;
+  --svg-pipe-inner: #0a1426;
+  --svg-node-bg: #0f1c35;
+  --svg-node-stroke: #8aa4cf;
+  --svg-node-on-bg: #0b3b33;
+  --svg-node-alarm-bg: #4c1319;
+  --svg-tank-glass: rgba(56, 189, 248, 0.05);
+  --svg-badge-bg: #0a1426;
+  --svg-ink: #edf4ff;
+
+  --chart-a: #38bdf8;
+  --chart-b: #34d399;
+  --chart-c: #fbbf24;
+  --chart-d: #c4b5fd;
+  --chart-grid: rgba(148, 163, 184, 0.17);
+  --chart-frame: rgba(148, 163, 184, 0.45);
+  --chart-text: #c9d7ee;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.5);
+  --shadow-pop: 0 20px 48px rgba(0, 0, 0, 0.7);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+body {
+  background:
+    radial-gradient(1100px 520px at 12% -12%, var(--bg-app-2), transparent 62%),
+    radial-gradient(900px 480px at 100% 110%, var(--bg-app-2), transparent 60%),
+    var(--bg-app);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.scroll-y {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.scroll-y::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scroll-y::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 4px;
+}
+
+/* ---- Badge trạng thái ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.badge-ok {
+  background: var(--ok-soft);
+  color: var(--status-ok);
+  border-color: color-mix(in srgb, var(--status-ok) 40%, transparent);
+}
+
+.badge-info {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.badge-warn {
+  background: var(--warn-soft);
+  color: var(--status-warn);
+  border-color: color-mix(in srgb, var(--status-warn) 45%, transparent);
+}
+
+.badge-danger {
+  background: var(--danger-soft);
+  color: var(--status-danger);
+  border-color: color-mix(in srgb, var(--status-danger) 45%, transparent);
+}
+
+.badge-neutral {
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  border-color: var(--border-default);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

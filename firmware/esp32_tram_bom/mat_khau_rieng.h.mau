@@ -1,0 +1,2 @@
+// Chép file này thành mat_khau_rieng.h rồi đặt mật khẩu của bạn (8 đến 63 ký tự).
+#define MAT_KHAU_TRAM "doimatkhau"
