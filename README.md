@@ -50,7 +50,7 @@ flowchart LR
 | Nạp chương trình và chạy | [Nạp và chạy](docs/nap-va-chay.md) |
 | Web, API, Google Sheet | [Web và API](docs/web-va-api.md) |
 
-Báo cáo Word, slide, bản vẽ và PDF lưu ở Google Drive của nhóm.
+Báo cáo Word, slide, bản vẽ và PDF: [Google Drive của nhóm](https://drive.google.com/drive/folders/1gFA9mms5xgJQul_SRgqOVFZQEuf-MOFq).
 
 ## Xem thử không cần mạch
 
