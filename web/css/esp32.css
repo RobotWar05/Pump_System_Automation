@@ -1,0 +1,102 @@
+/* TDHQTSX — v1.1.0-test.9 (30/12/2026) — css/esp32.css, nạp cuối cùng.
+   Trang đọc ESP32 thật + bố cục cho điện thoại. */
+
+/* Nút chỉ hiện đúng nguồn: TẮT và Dừng khẩn là của mô phỏng, Lấy quyền là của ESP32 */
+#btn-quyen { display: none; }
+body.src-device #btn-quyen:not([hidden]) { display: inline-flex; }
+#btn-quyen { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#btn-quyen.dang-giu { border-color: var(--accent); color: var(--accent); }
+#btn-quyen-t { min-width: 5.2em; text-align: center; }
+#page-3 .cn-dl dd.cn-wf { display: flex; gap: 8px; min-width: 0; }
+#cn-wifi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#cn-doi-wifi { flex: none; color: var(--accent); }
+body.src-device #page-3 .cn-hang-last { display: none; }  /* Giờ nhận số đã có ở trang 1 */
+body.src-device #btn-estop, body.src-device .mode-switch-btn[data-mode="OFF"] { display: none; }
+.io-chip[hidden] { display: none; }
+#chip-q .io-val { color: var(--accent); }
+
+/* Mất kết nối: sơ đồ mờ, viền đỏ */
+body.esp-mat .layout-page-1 .svg-stage { border-top-color: var(--status-danger); }
+body.esp-mat .layout-page-1 .pid-svg { opacity: .45; }
+.pa-src.dev { overflow: hidden; text-overflow: ellipsis; }
+
+/* Trang 3 khi xem ESP32 */
+#page-3 .card[inert] { opacity: .4; }
+body.src-device #page-3 .p7-steps { visibility: hidden; }
+
+.m-so { display: none; }
+
+/* ---------------- Điện thoại và cửa sổ hẹp ---------------- */
+@media (max-width: 1000px) {
+  .app-shell { display: block; width: 100%; height: auto; max-height: none; min-height: 100vh; overflow: visible; }
+  html, body { height: auto; max-height: none; overflow: visible; }
+  .page-view.active { display: flex; flex-direction: column; gap: 10px; }
+  .page-view .card { flex: none; }
+  .topbar { height: auto; padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .brand-group { flex: 1 1 auto; min-width: 0; }
+  .brand-title { font-size: 15px; white-space: normal; line-height: 1.2; }
+  .topbar-right { flex: 0 0 auto; }
+  .topbar .nav-tabs { order: 3; width: 100%; display: flex; }
+  .topbar .nav-tab { flex: 1 1 0; justify-content: center; padding: 0 4px; font-size: 13px; line-height: 1.2; height: 40px; white-space: normal; text-align: center; min-width: 0; }
+  .topbar .nav-tab svg { display: none; }
+  #btn-gsheet { display: none; }
+  .workspace { height: auto; padding: 8px; overflow: visible; }
+  .page-view { height: auto; overflow: visible; }
+  .p1-card, .stage-row.p1-split, .p1-main { height: auto; overflow: visible; }
+
+  .layout-page-1 .schematic-toolbar.tb4 { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 8px; }
+  .tb5-left { justify-content: space-between; }
+  .tb5-src { flex: 1 1 auto; grid-template-columns: 1fr 1fr; }
+  .tb4-center { align-items: stretch; }
+  .layout-page-1 .toolbar-center { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .toolbar-center .toolbar-divider { display: none; }
+  .layout-page-1 .mode-switch-hero { grid-column: 1 / -1; height: 44px; display: flex; }
+  .layout-page-1 .mode-switch-btn { flex: 1 1 0; height: 36px; }
+  .layout-page-1 .btn-hero { height: 46px; justify-content: center; font-size: 15px; }
+  .tb5-io { flex-wrap: wrap; }
+  .tb5-io .io-chip { flex: 1 1 0; justify-content: center; padding: 0 6px; }
+
+  .m-so { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; padding: 8px; border-top: 1px solid var(--border-subtle); }
+  .m-o:last-child { grid-column: 1 / -1; }
+  .m-o { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1.5px solid var(--border-default); border-radius: 8px; background: var(--bg-surface); }
+  .m-o span { font-size: 13px; font-weight: 700; color: var(--text-secondary); }
+  .m-o b { font-size: 18px; font-weight: 800; color: var(--text-primary); }
+  .m-o.on { border-color: var(--status-ok); }
+  .m-o.on b { color: var(--status-ok); }
+  .m-o.bad { border-color: var(--status-danger); }
+  .m-o.bad b { color: var(--status-danger); }
+
+  .p1-main > .svg-stage { flex: none; height: 52vw; min-height: 200px; padding: 4px; }
+  .stage-legend { display: none; }
+  .p1-alarms { flex-wrap: wrap; height: auto; }
+  .p1-alarms .pa-list { flex-wrap: wrap; overflow: visible; }
+  .pa-src { white-space: normal; }
+  .device-popover { position: fixed; left: 8px !important; right: 8px !important; bottom: 8px !important; top: auto !important; width: auto !important; }
+
+  .layout-page-2.p2v4, .layout-page-2.p2v4.charts-expanded { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+  .p2-sheet { order: 1; } .charts-col { order: 2; } .p2-log { order: 3; max-height: 420px; }
+  .p2-sheet .sheet-table th, .p2-sheet .sheet-table td { padding-left: 5px; padding-right: 5px; font-size: 13px; }
+  .p2-sheet .sheet-block .badge { padding: 2px 6px; font-size: 11.5px; }
+  .p2-sheet .sheet-wrap { overflow-x: auto; max-height: 380px; }
+  .p2v4 .chart-card { flex: none; height: 230px; }
+  .p2v4 .card { height: auto; } .p2v4 .chart-card.card { height: 240px; }
+  .p2v4 .card-header { flex-wrap: wrap; }
+  #btn-expand-charts, .p2-sheet .sheet-block th:nth-child(2), .p2-sheet .sheet-block td:nth-child(2) { display: none; }
+
+  #page-3.layout-page-3.active { overflow: visible; }
+  #page-3 .p7-bar, .p7-steps { flex-wrap: wrap; }
+  .p7-what { white-space: normal; border-right: 0; }
+  body.src-device #page-3 .p7-steps { display: none; }
+  .p6-grid { display: flex; flex-direction: column; }
+  .p6-conn { order: -1; }
+  #page-3 .cd-ruler { height: 300px; flex: none; }
+  .p6-grid > .card { overflow: visible; }
+  body.src-device .p6-grid > .card[inert], body.src-device .p6-ruler, body.src-device .p7-right { display: none; }
+  #page-3 .p6-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+
+/* Trang 2, màn 1366–1600 px: bảng tức thời đủ cột trạng thái */
+@media (min-width: 1001px) and (max-width: 1600px) {
+  .p2-sheet .sheet-table th, .p2-sheet .sheet-table td { padding-left: 6px; padding-right: 6px; font-size: 13px; }
+  .p2-sheet .sheet-block .badge { padding: 2px 7px; font-size: 12px; white-space: nowrap; }
+}

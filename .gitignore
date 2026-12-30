@@ -1,0 +1,8 @@
+mat_khau_rieng.h
+build/
+out/
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db
+web/kiem_thu/bo

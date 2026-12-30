@@ -1,0 +1,1010 @@
+/* ==========================================================================
+   TDHQTSX — Giao diện Điều khiển Trạm bơm ESP32 (v3)
+   File: css/twin-svg.css
+   Purpose: Thanh lệnh, hàng [dock kịch bản | sơ đồ P&ID], ký hiệu SVG,
+            nước/sóng, ống có dòng chảy, tooltip, hộp tinh chỉnh
+   ========================================================================== */
+
+/* ---------------- Thanh lệnh trung tâm (giữ nguyên bố cục) ---------------- */
+.schematic-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 9px 18px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.toolbar-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.toolbar-divider {
+  width: 1.5px;
+  height: 28px;
+  background: var(--border-default);
+  margin: 0 4px;
+}
+
+/* ---------------- Dải trạng thái & chú giải gọn 1 dòng ---------------- */
+.schematic-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  min-height: 34px;
+  flex-wrap: wrap;
+}
+
+.status-strip-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--fs-sm);
+}
+
+.status-strip-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sc-tone, var(--accent));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sc-tone, var(--accent)) 22%, transparent);
+  flex-shrink: 0;
+}
+
+.status-strip-label {
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.status-strip-state {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--sc-tone, var(--accent));
+  white-space: nowrap;
+}
+
+.status-strip-sep {
+  color: var(--border-strong);
+  font-weight: 800;
+}
+
+.status-strip-msg {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-strip-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.lg-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 2px solid var(--svg-node-stroke);
+  background: var(--svg-node-bg);
+}
+
+.lg-dot.lg-on {
+  border-color: var(--status-ok);
+  background: var(--svg-node-on-bg);
+}
+
+.lg-dot.lg-alarm {
+  border-color: var(--status-danger);
+  background: var(--svg-node-alarm-bg);
+}
+
+.lg-flow {
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--flow);
+  display: inline-block;
+}
+
+.legend-hint {
+  color: var(--text-muted);
+  padding-left: 8px;
+  border-left: 1px solid var(--border-default);
+}
+
+/* ---------------- Hàng [dock | sân khấu sơ đồ] ---------------- */
+.stage-row {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Vạch hướng dẫn khi kéo dock sát mép trái */
+.stage-row.snapping::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 280px;
+  background: var(--accent-soft);
+  border-right: 2px dashed var(--accent);
+  z-index: 38;
+  pointer-events: none;
+}
+
+.svg-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  overflow: hidden;
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse at 50% 40%, transparent 55%, var(--accent-soft) 130%),
+    linear-gradient(to right, var(--svg-grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--svg-grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--svg-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--svg-grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+
+.pid-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------------- Dock "Kịch bản" ---------------- */
+.scn-dock {
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  z-index: 40;
+}
+
+/* Ghim cạnh trái: chiếm cột, kéo cạnh phải để đổi rộng */
+.scn-dock[data-mode="dock"] {
+  position: relative;
+  flex: 0 0 auto;
+  height: 100%;
+  border-width: 0 1px 0 0;
+  border-radius: 0;
+  box-shadow: 6px 0 18px -10px rgba(0, 0, 0, 0.3);
+}
+
+/* Khung nổi: kéo thả bằng thanh tiêu đề, đổi cỡ bằng góc dưới phải */
+.scn-dock[data-mode="float"] {
+  position: absolute;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+  resize: both;
+  overflow: hidden;
+  min-height: 220px;
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 16px);
+}
+
+.scn-dock[data-mode="collapsed"] {
+  display: none;
+}
+
+.scn-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 10px 10px 14px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+}
+
+.scn-head:active {
+  cursor: grabbing;
+}
+
+.scn-title {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.scn-title strong {
+  font-size: var(--fs-md);
+  font-weight: 800;
+}
+
+.scn-title span {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.scn-head-btns {
+  display: flex;
+  gap: 4px;
+}
+
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.scn-body {
+  flex: 1;
+  min-height: 0;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.scn-group-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 2px 2px;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.scn-group-title:first-child {
+  margin-top: 0;
+}
+
+.scn-lock-note {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--status-warn);
+}
+
+/* Mỗi kịch bản một hàng, to và dễ bấm */
+.scn-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px 8px 12px;
+  text-align: left;
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-left: 5px solid var(--tone, var(--accent));
+  flex-shrink: 0;
+  transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.scn-item:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--tone, var(--accent));
+  transform: translateX(2px);
+}
+
+.scn-item:active:not(:disabled) {
+  transform: translateX(2px) scale(0.99);
+}
+
+.scn-name {
+  display: block;
+  font-size: var(--fs-md);
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.scn-desc {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.scn-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  white-space: nowrap;
+}
+
+/* Kịch bản giả lập sự cố: bật/tắt */
+.scn-item[aria-pressed="true"] {
+  background: var(--danger-soft);
+  border-color: var(--status-danger);
+}
+
+.scn-item[aria-pressed="true"] .scn-chip {
+  background: var(--status-danger);
+  border-color: var(--status-danger);
+  color: var(--btn-danger-fg);
+}
+
+.scn-item[data-tone="warn"] { --tone: var(--status-warn); }
+.scn-item[data-tone="ok"] { --tone: var(--status-ok); }
+.scn-item[data-tone="info"] { --tone: var(--accent); }
+.scn-item[data-tone="danger"] { --tone: var(--status-danger); }
+.scn-item[data-tone="violet"] { --tone: var(--chart-d); }
+
+/* Tay nắm đổi chiều rộng khi ghim trái */
+.scn-resize-e {
+  display: none;
+  position: absolute;
+  top: 0;
+  right: -4px;
+  width: 9px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 5;
+  touch-action: none;
+}
+
+.scn-resize-e::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 3px;
+  height: 44px;
+  margin-top: -22px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  opacity: 0.55;
+  transition: opacity 0.12s ease, background 0.12s ease;
+}
+
+.scn-resize-e:hover::after {
+  opacity: 1;
+  background: var(--accent);
+}
+
+.scn-dock[data-mode="dock"] .scn-resize-e {
+  display: block;
+}
+
+/* Tab thò ra khi dock đã thu vào */
+.scn-tab {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  z-index: 35;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px 10px 8px;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  box-shadow: var(--shadow-md);
+  transition: padding 0.12s ease;
+}
+
+.scn-tab svg {
+  width: 16px;
+  height: 16px;
+}
+
+.scn-tab:hover {
+  padding-right: 18px;
+}
+
+.stage-row[data-dock="collapsed"] .scn-tab {
+  display: inline-flex;
+}
+
+/* ---------------- Chữ trong SVG: cùng họ font & thang cỡ ---------------- */
+.pid-svg text {
+  font-family: var(--font-sans);
+}
+
+.svg-text-title {
+  fill: var(--text-primary);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.svg-text-tag {
+  fill: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.svg-text-sub {
+  fill: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.svg-text-val {
+  fill: var(--text-primary);
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.svg-text-big {
+  fill: var(--text-primary);
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.svg-text-bub {
+  fill: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.svg-text-mark {
+  fill: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 800;
+  paint-order: stroke;
+  stroke: var(--svg-badge-bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.svg-text-ruler {
+  fill: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.svg-banner rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+
+.svg-banner text {
+  fill: var(--accent);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+/* Chip số đo: nền đặc, không để nước/ống lộ ra sau chữ */
+.svg-tag-bg {
+  fill: var(--svg-badge-bg);
+  stroke: var(--border-default);
+  stroke-width: 1.4;
+}
+
+.svg-chip-title {
+  fill: var(--accent);
+  stroke: none;
+}
+
+/* ---------------- Khung thẻ trong SVG ---------------- */
+.svg-card {
+  fill: var(--bg-surface);
+  stroke: var(--border-default);
+  stroke-width: 1.4;
+}
+
+.svg-card-title {
+  fill: var(--text-muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.svg-status-card {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--bg-surface);
+  border: 1.4px solid var(--border-default);
+  border-radius: 12px;
+  border-left: 5px solid var(--sc-tone, var(--accent));
+  font-family: var(--font-sans);
+  overflow: hidden;
+}
+
+.svg-status-card .sc-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.svg-status-card .sc-state {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--sc-tone, var(--accent));
+  line-height: 1.15;
+}
+
+.svg-status-card .sc-msg {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+/* ---------------- Ống: vỏ + lòng + nước chảy phát sáng ---------------- */
+.pipe-outer {
+  fill: none;
+  stroke: var(--svg-pipe-outer);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pipe-inner {
+  fill: none;
+  stroke: var(--svg-pipe-inner);
+  stroke-width: 7.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pipe-dip {
+  fill: none;
+  stroke: var(--svg-node-stroke);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.pipe-chevron {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pipe-water {
+  fill: none;
+  stroke: var(--flow);
+  stroke-width: 4.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14 12;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.pipe-water.active {
+  opacity: 1;
+  animation: water-flow 0.6s linear infinite;
+  filter: drop-shadow(0 0 3px var(--flow-glow));
+}
+
+@keyframes water-flow {
+  to { stroke-dashoffset: -26; }
+}
+
+/* ---------------- Bể: kính + nước + sóng ---------------- */
+.tank-box {
+  fill: var(--svg-tank-glass);
+  stroke: var(--svg-node-stroke);
+  stroke-width: 3;
+}
+
+.tank-water-body {
+  fill: url(#waterGrad);
+}
+
+.wave {
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.wave-1 {
+  fill: var(--water-wave-1);
+  animation-name: wave-slide-1;
+  animation-duration: 5s;
+}
+
+.wave-2 {
+  fill: var(--water-wave-2);
+  animation-name: wave-slide-2;
+  animation-duration: 8s;
+}
+
+.wave-crest {
+  fill: none;
+  stroke: var(--water-top);
+  stroke-width: 2.2;
+  animation-name: wave-slide-1;
+  animation-duration: 5s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes wave-slide-1 {
+  to { transform: translateX(-80px); }
+}
+
+@keyframes wave-slide-2 {
+  from { transform: translateX(-120px); }
+  to { transform: translateX(0); }
+}
+
+.ws-top { stop-color: var(--water-top); stop-opacity: 0.8; }
+.ws-bot { stop-color: var(--water-bot); stop-opacity: 0.62; }
+
+.mark-line {
+  stroke-width: 1.4;
+  stroke-dasharray: 5 5;
+}
+
+.ruler-tick {
+  stroke: var(--svg-node-stroke);
+  stroke-width: 1.4;
+}
+
+/* ---------------- Nút tương tác trên sơ đồ ---------------- */
+.svg-node {
+  cursor: pointer;
+}
+
+.svg-node.is-static {
+  cursor: help;
+}
+
+.svg-node .node-shape {
+  fill: var(--svg-node-bg);
+  stroke: var(--svg-node-stroke);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transition: stroke 0.15s ease, fill 0.15s ease;
+}
+
+.svg-node .node-line {
+  stroke: var(--svg-node-stroke);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.svg-node .node-glyph {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+.svg-node:hover .node-shape,
+.svg-node:hover .svg-tag-bg {
+  stroke: var(--accent);
+  stroke-width: 2.6;
+}
+
+.svg-node.is-selected .node-shape,
+.svg-node.is-selected .svg-tag-bg {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.svg-node.is-on .node-shape {
+  stroke: var(--status-ok);
+  stroke-width: 2.8;
+  fill: var(--svg-node-on-bg);
+}
+
+.svg-node.is-on .svg-tag-bg {
+  stroke: var(--status-ok);
+  stroke-width: 2;
+}
+
+.svg-node.is-alarm .node-shape,
+.svg-node.is-alarm .svg-tag-bg {
+  stroke: var(--status-danger);
+  stroke-width: 3;
+  fill: var(--svg-node-alarm-bg);
+}
+
+.svg-node.is-alarm .svg-tag-bg {
+  fill: var(--svg-badge-bg);
+}
+
+/* Cánh quạt bơm quay khi chạy */
+.pump-rotor {
+  fill: none;
+  stroke: var(--status-ok);
+  stroke-width: 2.4;
+  stroke-dasharray: 7 9;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.svg-node.is-on .pump-rotor {
+  opacity: 1;
+  animation: rotor-spin 1.4s linear infinite;
+}
+
+@keyframes rotor-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Còi báo YA-001 nhấp nháy khi có cảnh báo */
+.svg-node.is-alarm .alarm-pulse {
+  animation: alarm-pulse 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes alarm-pulse {
+  from { opacity: 1; }
+  to { opacity: 0.25; }
+}
+
+/* ---------------- Tooltip theo chuột ---------------- */
+.svg-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 60;
+  background: var(--bg-surface);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 8px 12px;
+  min-width: 170px;
+  max-width: 280px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.1s ease, transform 0.1s ease;
+}
+
+.svg-tooltip.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tooltip-title {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.tooltip-val {
+  font-size: var(--fs-sm);
+  color: var(--accent);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltip-hint {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ---------------- Hộp tinh chỉnh (kéo được, đóng bằng ×) ---------------- */
+.device-popover {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 50;
+  width: 290px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.device-popover.open {
+  display: flex;
+}
+
+.popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 8px 14px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: move;
+}
+
+.popover-title {
+  font-size: var(--fs-md);
+  font-weight: 800;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+.popover-close {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.popover-close:hover {
+  background: var(--btn-danger-bg);
+  border-color: var(--btn-danger-bg);
+  color: var(--btn-danger-fg);
+}
+
+.popover-body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Operating schematic: clear vessels, continuous pipework and centered controls. */
+.layout-page-1 .schematic-toolbar { justify-content: center; padding: 14px 20px; gap: 12px; }
+.layout-page-1 .toolbar-center { flex-wrap: wrap; justify-content: center; gap: 10px; }
+.layout-page-1 .schematic-status-strip { padding: 10px 18px; gap: 6px 20px; }
+.layout-page-1 .status-strip-left { flex: 1 1 580px; }
+.layout-page-1 .status-strip-state { font-weight: 650; }
+.layout-page-1 .status-strip-msg { font-weight: 400; }
+.layout-page-1 .status-strip-legend { gap: 12px; font-weight: 500; }
+.layout-page-1 .legend-hint { display: none; }
+.layout-page-1 .svg-stage { padding: 16px 24px; background-image: none; }
+.layout-page-1 .pid-svg { max-width: 1440px; max-height: 764px; min-width: 0; }
+.layout-page-1 .pid-svg text { font-weight: 500; }
+.layout-page-1 .svg-text-title { font-size: 16px; font-weight: 650; }
+.layout-page-1 .svg-text-tag { font-size: 14px; font-weight: 600; }
+.layout-page-1 .svg-text-big { font-size: 28px; font-weight: 650; }
+.layout-page-1 .svg-text-val { font-size: 16px; font-weight: 650; }
+.layout-page-1 .svg-text-bub { font-size: 14px; }
+.layout-page-1 .svg-text-sub { font-size: 14px; }
+.layout-page-1 .svg-text-mark { font-size: 13px; stroke-width: 3px; }
+.layout-page-1 .svg-tag-bg { stroke-width: 1; fill: var(--bg-surface); }
+.layout-page-1 .tank-box { stroke: var(--svg-node-stroke); stroke-width: 4; fill: var(--bg-surface); filter: none; }
+.layout-page-1 .tank-water-body { fill: var(--water-top); opacity: 0.38; }
+.layout-page-1 .wave-1 { animation-duration: 9s; }
+.layout-page-1 .wave-2 { animation-duration: 13s; }
+.layout-page-1 .wave-crest { animation-duration: 9s; stroke-width: 1.3; }
+.layout-page-1 .operating-marks { pointer-events: none; }
+.layout-page-1 .operating-marks .mark-line { stroke: var(--border-strong); stroke-width: 1; }
+.layout-page-1 .pipe-outer { stroke-width: 18; }
+.layout-page-1 .pipe-inner { stroke-width: 12; }
+.layout-page-1 .pipe-water { stroke-width: 8; stroke-dasharray: 16 18; stroke-linecap: round; }
+.layout-page-1 .pipe-water.active { animation: operating-flow 1.2s linear infinite; filter: none; }
+.layout-page-1 .svg-node .node-shape { stroke-width: 2; }
+.layout-page-1 .svg-node.is-on .node-shape { fill: var(--svg-node-on-bg); stroke: var(--status-ok); stroke-width: 3; }
+.layout-page-1 .svg-node.is-on .svg-tag-bg { stroke: var(--border-default); stroke-width: 1; }
+.layout-page-1 .svg-node.is-alarm .node-shape { fill: var(--svg-node-alarm-bg); stroke: var(--status-danger); stroke-width: 2.5; }
+.layout-page-1 .svg-node.is-selected .node-shape,
+.layout-page-1 .svg-node:focus-visible .node-shape { stroke: var(--accent); stroke-width: 3; }
+.layout-page-1 .svg-node:focus-visible { outline: none; }
+.layout-page-1 .svg-node:focus-visible .tank-box { stroke: var(--accent); stroke-width: 3; }
+.layout-page-1 .svg-node.is-alarm .tank-box { stroke: var(--status-danger); stroke-width: 3; }
+.layout-page-1 .scn-dock { border-radius: 0; box-shadow: none; }
+.layout-page-1 .scn-item { border-radius: 5px; box-shadow: none; }
+.layout-page-1 .scn-name { font-size: 16px; font-weight: 600; }
+.layout-page-1 .scn-chip { font-size: 14px; }
+.layout-page-1 .device-popover { width: 350px; min-width: min(290px, calc(100% - 24px)); max-width: calc(100% - 24px); min-height: 190px; max-height: calc(100% - 24px); right: 12px; bottom: 12px; border-width: 1px; border-radius: 7px; box-shadow: var(--shadow-md); }
+.layout-page-1 .popover-header { padding: 10px 12px; gap: 8px; flex-shrink: 0; }
+.layout-page-1 .popover-title { flex: 1; min-width: 0; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+.layout-page-1 .popover-body { overflow: auto; min-height: 0; padding: 16px; gap: 16px; flex: 1; }
+.layout-page-1 .popover-body .input-label { font-weight: 600; }
+.layout-page-1 .popover-footer { padding: 7px 28px 9px 12px; font-size: 11px; color: var(--text-muted); border-top: 1px solid var(--border-subtle); flex-shrink: 0; }
+.popover-home { width: 28px; height: 28px; border: 1px solid var(--border-default); border-radius: 4px; color: var(--text-secondary); flex-shrink: 0; }
+.popover-resize { position: absolute; bottom: 0; right: 0; width: 24px; height: 24px; color: var(--text-muted); cursor: nwse-resize; touch-action: none; }
+.popover-notice { padding: 9px 10px; font-size: 13px; line-height: 1.5; color: var(--text-secondary); background: var(--bg-panel); border-left: 3px solid var(--accent); }
+.popover-control-note { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+.layout-page-1 .svg-tooltip { max-width: min(300px, calc(100% - 16px)); overflow-wrap: anywhere; }
+@keyframes operating-flow { to { stroke-dashoffset: -34; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .layout-page-1 .pipe-water.active, .layout-page-1 .wave, .layout-page-1 .wave-crest { animation: none; }
+}
+
+.layout-page-1 .status-strip-msg { white-space: normal; overflow: visible; }
+.layout-page-1 .status-strip-dot { box-shadow: none; }
+.layout-page-1 .toolbar-divider { height: 36px; margin: 0 6px; }
+.layout-page-1 .tank-box:hover { stroke: var(--accent); }
+
+/* Readable process lines and a consistent scenario list. */
+.layout-page-1 { --svg-node-stroke: #334155; --svg-pipe-outer: #334155; --svg-pipe-inner: #e2e8f0; --flow: #0369a1; }
+[data-theme="dark"] .layout-page-1 { --svg-node-stroke: #a4b4ca; --svg-pipe-outer: #a4b4ca; --svg-pipe-inner: #1e293b; --flow: #38bdf8; }
+.layout-page-1 .scn-dock { min-width: 360px; }
+.layout-page-1 .scn-head { padding: 14px; gap: 10px; }
+.layout-page-1 .scn-title { gap: 5px; }
+.layout-page-1 .scn-title strong { font-size: 18px; font-weight: 650; }
+.layout-page-1 .scn-title span { font-size: 14px; font-weight: 400; }
+.layout-page-1 .scn-body { padding: 0 14px 16px; gap: 18px; }
+.layout-page-1 .scn-group { flex: 0 0 auto; }
+.layout-page-1 .scn-group-title { padding: 14px 0 10px; margin: 0; text-transform: none; letter-spacing: 0; font-size: 16px; font-weight: 650; color: var(--text-primary); }
+.layout-page-1 .scn-lock-note { font-size: 14px; font-weight: 400; color: var(--text-secondary); }
+.layout-page-1 .scn-list { border: 1px solid var(--border-default); border-radius: 6px; overflow: hidden; }
+.layout-page-1 .scn-item { padding: 11px 12px; gap: 12px; min-height: 72px; border: 0; border-bottom: 1px solid var(--border-subtle); border-radius: 0; background: var(--bg-surface); transform: none; }
+.layout-page-1 .scn-item:last-child { border-bottom: 0; }
+.layout-page-1 .scn-item:hover:not(:disabled) { background: var(--bg-panel); transform: none; }
+.layout-page-1 .scn-item:active:not(:disabled) { background: var(--accent-soft); transform: none; }
+.layout-page-1 .scn-copy { min-width: 0; }
+.layout-page-1 .scn-name { line-height: 1.4; }
+.layout-page-1 .scn-desc { margin-top: 4px; font-size: 14px; font-weight: 400; line-height: 1.45; color: var(--text-secondary); }
+.layout-page-1 .scn-chip { font-family: var(--font-sans); font-weight: 600; padding: 4px 8px; min-width: 44px; text-align: center; border-radius: 4px; }
+.layout-page-1 .scn-action { font-size: 24px; color: var(--text-secondary); line-height: 1; }
+.layout-page-1 .scn-item[aria-pressed="true"] { background: var(--danger-soft); box-shadow: inset 3px 0 var(--status-danger); }
+.layout-page-1 .scn-item[aria-pressed="true"]:hover { background: var(--danger-soft); }
