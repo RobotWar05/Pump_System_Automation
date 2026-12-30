@@ -13,8 +13,8 @@ flowchart TD
   D -- Rồi --> E[Chạy bơm chính, tốc độ theo mức A]
   E --> F{A ≥ 18 cm liền 5 giây<br/>hoặc phao cao A báo?}
   F -- Có --> G[Chạy thêm bơm thứ hai]
-  F -- Không --> H
-  G --> G2{A ≤ 12 cm?}
+  F -- Không --> G2{A ≤ 12 cm?}
+  G --> H
   G2 -- Chưa --> H
   G2 -- Rồi --> G3[Tắt bơm thứ hai] --> H
   H{A ≤ 5 cm hoặc phao cạn A<br/>liền 5 giây?}
